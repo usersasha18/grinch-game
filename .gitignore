@@ -1,0 +1,15 @@
+# Операционные системы
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Редакторы и IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# Логи и окружение
+*.log
+.env
+node_modules/

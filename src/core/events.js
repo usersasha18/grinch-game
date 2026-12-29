@@ -1,0 +1,20 @@
+/**
+ * Имена событий шины (EventBus).
+ * Формат: "<область>:<событие>". Держим их в одном месте, чтобы не ошибиться в строках.
+ */
+export const EVENTS = Object.freeze({
+  /** Клик по элементу с data-action. Payload: { action, element } */
+  UI_ACTION: 'ui:action',
+
+  /** Нажатие клавиши, привязанной к действию. Payload: { action, code } */
+  INPUT_ACTION: 'input:action',
+
+  /** Смена активной сцены. Payload: { name, previous } */
+  SCENE_CHANGED: 'scene:changed',
+
+  /** Изменился счёт. Payload: { score } */
+  GAME_SCORE_CHANGED: 'game:score-changed',
+
+  /** Состояние игры сброшено (старт новой сессии). Payload: нет */
+  GAME_STATE_RESET: 'game:state-reset',
+});

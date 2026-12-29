@@ -1,0 +1,293 @@
+/* ==========================================================================
+   Algogol — базовые стили каркаса
+   --------------------------------------------------------------------------
+   Это временное оформление: дизайн появится позже.
+   Все ключевые значения вынесены в CSS-переменные (--*), а экраны
+   описаны в index.html через [data-screen] / [data-action] / [data-ui].
+   ========================================================================== */
+
+:root {
+  --bg-page: #05070f;
+  --surface: #0d1428;
+  --surface-raised: #111a35;
+  --text: #e8ecf8;
+  --text-muted: #94a3b8;
+  --accent: #7c7cff;
+  --accent-2: #fbbf24;
+  --border: rgba(148, 163, 184, 0.22);
+  --overlay: rgba(5, 8, 20, 0.72);
+
+  --radius: 14px;
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-size-base: 16px;
+
+  --hud-padding-x: clamp(0.75rem, 2.5vw, 1.75rem);
+  --hud-padding-y: clamp(0.6rem, 2vw, 1.25rem);
+}
+
+/* Сброс */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 0%, #101a3a 0%, var(--bg-page) 62%);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Игровая область: всегда 16:9 и целиком помещается в окно */
+.app {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  width: min(100vw, calc(100dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Слой интерфейса поверх canvas */
+.ui-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Экраны (загрузка, меню, пауза)
+   -------------------------------------------------------------------------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: var(--overlay);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.screen--menu {
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(30, 41, 90, 0.92),
+    rgba(5, 8, 20, 0.96)
+  );
+}
+
+.loading__label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: clamp(0.9rem, 1.6vw, 1.1rem);
+  letter-spacing: 0.02em;
+}
+
+.menu__title {
+  margin: 0;
+  background: linear-gradient(135deg, #a5b4fc, #f0abfc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.menu__subtitle {
+  max-width: 36ch;
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+  font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+}
+
+.menu__version {
+  margin: 0.75rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+/* Панель внутри экрана (например, «Пауза») */
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 4vw, 2.25rem) clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.panel__title {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 1.9rem);
+}
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   HUD
+   -------------------------------------------------------------------------- */
+.hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--hud-padding-y) var(--hud-padding-x);
+  pointer-events: none;
+}
+
+.hud__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hud__score {
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(8, 12, 28, 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-size: clamp(0.8rem, 1.4vw, 0.95rem);
+}
+
+.hud__score strong {
+  color: var(--accent-2);
+}
+
+.hud .btn {
+  pointer-events: auto;
+}
+
+.hud__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: clamp(0.68rem, 1.15vw, 0.82rem);
+  opacity: 0.85;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* --------------------------------------------------------------------------
+   Кнопки
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.6rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease,
+    border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(99, 102, 241, 0.35);
+}
+
+.btn--primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn--ghost {
+  border-color: var(--border);
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.btn--ghost:hover {
+  border-color: var(--accent);
+  background: rgba(99, 102, 241, 0.15);
+}
+
+.btn--sm {
+  padding: 0.45rem 1rem;
+  font-size: 0.82rem;
+}
+
+/* --------------------------------------------------------------------------
+   Прочее
+   -------------------------------------------------------------------------- */
+.noscript {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0;
+  padding: 0.75rem;
+  background: #7f1d1d;
+  color: #ffffff;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

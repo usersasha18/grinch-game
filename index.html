@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Algogol</title>
+  <meta name="description" content="Algogol — веб-игра. Каркас клиентской архитектуры: движок, сцены, UI и слой для будущего API.">
+  <meta name="algogol-api" content="/api">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <canvas class="game-canvas" id="game-canvas" width="1280" height="720" aria-label="Игровое поле"></canvas>
+
+    <!-- DOM-экраны и HUD. Управляются через src/ui/UIManager.js -->
+    <div class="ui-root" id="ui-root">
+      <!-- Экран загрузки -->
+      <section class="screen" data-screen="loading">
+        <p class="loading__label">Загрузка… <span data-ui="loading-progress">0%</span></p>
+      </section>
+
+      <!-- Главное меню -->
+      <section class="screen screen--menu" data-screen="menu" hidden>
+        <h1 class="menu__title">Algogol</h1>
+        <p class="menu__subtitle">Каркас веб-игры: дизайн и геймплей — на следующем этапе</p>
+        <button class="btn btn--primary" type="button" data-action="start-game">Играть</button>
+        <p class="menu__version">Версия <span data-ui="version">0.1.0</span></p>
+      </section>
+
+      <!-- HUD во время игры -->
+      <section class="hud" data-screen="hud" hidden>
+        <div class="hud__bar">
+          <p class="hud__score">Счёт: <strong data-ui="score">0</strong></p>
+          <button class="btn btn--ghost btn--sm" type="button" data-action="pause">Пауза</button>
+        </div>
+        <p class="hud__hint">WASD или стрелки — движение · Esc — пауза</p>
+      </section>
+
+      <!-- Пауза -->
+      <section class="screen screen--overlay" data-screen="pause" hidden>
+        <div class="panel">
+          <h2 class="panel__title">Пауза</h2>
+          <div class="panel__actions">
+            <button class="btn btn--primary" type="button" data-action="resume">Продолжить</button>
+            <button class="btn btn--ghost" type="button" data-action="to-menu">В меню</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="noscript">Для запуска игры включите JavaScript.</p>
+  </noscript>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
