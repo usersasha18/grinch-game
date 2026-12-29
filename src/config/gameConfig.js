@@ -1,18 +1,18 @@
 /**
- * Конфигурация игры и раскладка управления.
+ * Конфигурация приложения и раскладка управления.
  * Значения можно переопределить при создании Game (см. src/main.js).
  */
 export const CONFIG = Object.freeze({
   game: Object.freeze({
     title: 'Algogol',
-    version: '0.1.0',
+    version: '0.2.0',
   }),
 
   /** Логическое разрешение холста. CSS вписывает его в экран с сохранением 16:9. */
   viewport: Object.freeze({
     width: 1280,
     height: 720,
-    background: '#0d1428',
+    background: '#f4f7f2',
     maxPixelRatio: 2,
   }),
 
@@ -24,6 +24,26 @@ export const CONFIG = Object.freeze({
 
   /** Префикс ключей в localStorage. */
   storagePrefix: 'algogol',
+
+  /** Настройки пользователя (вкладка «Настройки», ключи в Storage). */
+  settings: Object.freeze({
+    audio: Object.freeze({
+      muted: false,
+      volume: 0.8,
+    }),
+    graphics: Object.freeze({
+      default: 'high',
+      /** Ограничение devicePixelRatio для каждого уровня качества. */
+      quality: Object.freeze({
+        high: Object.freeze({ pixelRatio: 2 }),
+        medium: Object.freeze({ pixelRatio: 1.5 }),
+        low: Object.freeze({ pixelRatio: 1 }),
+      }),
+    }),
+    motion: Object.freeze({
+      reduce: false,
+    }),
+  }),
 
   /**
    * Будущий бэкенд. baseUrl по умолчанию читается из

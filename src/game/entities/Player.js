@@ -9,7 +9,7 @@ export class Player extends Entity {
   constructor({ x, y, radius = 18, speed = 340 }) {
     super({ x, y, radius });
     this.speed = speed; // логических пикселей в секунду
-    this.color = '#7c7cff';
+    this.color = '#2f7d45';
   }
 
   /**
@@ -35,7 +35,7 @@ export class Player extends Entity {
 
   render(ctx) {
     ctx.save();
-    ctx.shadowColor = 'rgba(124, 124, 255, 0.6)';
+    ctx.shadowColor = 'rgba(47, 125, 69, 0.55)';
     ctx.shadowBlur = 24;
     ctx.fillStyle = this.color;
     ctx.beginPath();

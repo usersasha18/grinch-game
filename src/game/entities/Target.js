@@ -7,12 +7,12 @@ export class Target extends Entity {
   constructor({ x, y, radius = 12, points = 10 }) {
     super({ x, y, radius });
     this.points = points;
-    this.color = '#fbbf24';
+    this.color = '#d94b45';
   }
 
   render(ctx) {
     ctx.save();
-    ctx.shadowColor = 'rgba(251, 191, 36, 0.55)';
+    ctx.shadowColor = 'rgba(217, 75, 69, 0.5)';
     ctx.shadowBlur = 18;
     ctx.fillStyle = this.color;
     ctx.beginPath();

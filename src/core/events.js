@@ -12,6 +12,12 @@ export const EVENTS = Object.freeze({
   /** Смена активной сцены. Payload: { name, previous } */
   SCENE_CHANGED: 'scene:changed',
 
+  /** Переключена вкладка сайта («знакомство», «кодеры», «игра», «настройки»). Payload: { tab, previous } */
+  TAB_CHANGED: 'tab:changed',
+
+  /** Изменилась настройка (звук, графика, движение). Payload: { key, value, settings } */
+  SETTINGS_CHANGED: 'settings:changed',
+
   /** Изменился счёт. Payload: { score } */
   GAME_SCORE_CHANGED: 'game:score-changed',
 

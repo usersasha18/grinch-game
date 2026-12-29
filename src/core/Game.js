@@ -8,6 +8,7 @@ import { GameLoop } from './GameLoop.js';
 import { InputManager } from './InputManager.js';
 import { Renderer } from './Renderer.js';
 import { SceneManager } from './SceneManager.js';
+import { SettingsManager } from './SettingsManager.js';
 import { Storage } from './Storage.js';
 
 /**
@@ -16,7 +17,8 @@ import { Storage } from './Storage.js';
  *
  * Сервисы доступны как свойства:
  *   game.config, game.bus, game.storage, game.renderer, game.input,
- *   game.assets, game.audio, game.ui, game.api, game.scenes, game.loop
+ *   game.assets, game.audio, game.settings, game.ui, game.api,
+ *   game.scenes, game.loop
  */
 export class Game {
   /**
@@ -40,7 +42,18 @@ export class Game {
       bus: this.bus,
     });
     this.assets = new AssetLoader();
-    this.audio = new AudioManager({ assets: this.assets, storage: this.storage });
+    this.audio = new AudioManager({
+      assets: this.assets,
+      storage: this.storage,
+      defaults: config.settings.audio,
+    });
+    this.settings = new SettingsManager({
+      storage: this.storage,
+      audio: this.audio,
+      renderer: this.renderer,
+      config: config.settings,
+      bus: this.bus,
+    });
     this.ui = new UIManager(uiRoot, this.bus);
     this.api = new ApiClient({
       baseUrl: config.api.baseUrl,

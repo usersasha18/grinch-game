@@ -14,7 +14,7 @@ export class Renderer {
    * @param {string} [options.background] цвет фона для clear()
    * @param {number} [options.maxPixelRatio] ограничение DPR (по умолчанию 2)
    */
-  constructor(canvas, { width, height, background = '#0d1428', maxPixelRatio = 2 }) {
+  constructor(canvas, { width, height, background = '#f4f7f2', maxPixelRatio = 2 }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       throw new Error('Canvas 2D недоступен в этом браузере');
@@ -52,6 +52,18 @@ export class Renderer {
     // После изменения размеров контекст сбрасывается — задаём масштаб заново
     this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     this.ctx.imageSmoothingEnabled = true;
+  }
+
+  /**
+   * Изменить ограничение devicePixelRatio (уровень качества из настроек).
+   * Пересчитывает буфер холста, не сбрасывая логическое разрешение.
+   * @param {number} maxPixelRatio
+   */
+  setMaxPixelRatio(maxPixelRatio) {
+    const next = Math.max(1, Number(maxPixelRatio) || 1);
+    if (next === this.maxPixelRatio) return;
+    this.maxPixelRatio = next;
+    this.resize();
   }
 
   /** Залить весь холст фоновым цветом. */

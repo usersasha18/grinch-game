@@ -33,6 +33,11 @@ export class InputManager {
     this.width = width;
     this.height = height;
     this.bus = bus;
+    /**
+     * Захват ввода включён только когда идёт игра: настройки, вкладки и
+     * остальной сайт не должны терять стрелки/Esc из-за игровых привязок.
+     */
+    this.enabled = true;
 
     for (const [action, codes] of Object.entries(bindings)) {
       for (const code of codes) {
@@ -75,8 +80,23 @@ export class InputManager {
     this.#pointer.pressed = false;
   }
 
+  /**
+   * Включить/выключить перехват ввода. При выключении сбрасывает
+   * зажатые действия, чтобы персонаж не «залипал» при возврате в игру.
+   * @param {boolean} enabled
+   */
+  setEnabled(enabled) {
+    this.enabled = Boolean(enabled);
+    if (this.enabled) return;
+
+    this.#down.clear();
+    this.#pressed.clear();
+    this.#pointer.down = false;
+    this.#pointer.pressed = false;
+  }
+
   #onKeyDown = (event) => {
-    if (this.#isTyping(event.target)) return;
+    if (!this.enabled || this.#isTyping(event.target)) return;
 
     const action = this.#codeToAction.get(event.code);
     if (!action) return;
@@ -120,12 +140,14 @@ export class InputManager {
   }
 
   #onPointerMove = (event) => {
+    if (!this.enabled) return;
     const point = this.#toLocal(event);
     this.#pointer.x = point.x;
     this.#pointer.y = point.y;
   };
 
   #onPointerDown = (event) => {
+    if (!this.enabled) return;
     const point = this.#toLocal(event);
     this.#pointer.x = point.x;
     this.#pointer.y = point.y;

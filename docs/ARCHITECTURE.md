@@ -1,63 +1,72 @@
 # Архитектура Algogol
 
-На этом этапе готов только **клиентский каркас** веб-игры: движок, сцены, DOM-интерфейс
-и изолированный слой для будущего API. Геймплей, дизайн и бэкенд подключаются позже
-без перестройки основы.
+Клиентская часть сайта-игры **Algogol**: четыре вкладки сайта, полностью рабочие «Настройки»,
+витрина ожидания бэкенда на вкладке «Игра» и подключённый игровой движок, сцена которого пока
+скрыта. «Знакомство» и «Кодеры» — размеченные заглушки для другой команды.
 
-Стек: чистые **ES-модули + Canvas 2D + DOM**, без сборщика и зависимостей.
-Запускается в любом современном браузере и на GitHub Pages.
+Стек: чистые **ES-модули + Canvas 2D + DOM**, без сборщика и зависимостей. Запускается в любом
+современном браузере и на GitHub Pages.
 
 ## Принципы
 
-1. **Слои смотрят «внутрь»**. `core` ничего не знает об игре и UI; `game` использует `core`;
-   `ui` и `api` — самостоятельные адаптеры. Направление зависимостей:
-   `game → core`, `ui → core`, `api → core`, `main → все`.
-2. **`core` не зависит от конкретной игры**. Движок (цикл, рендер, ввод, сцены, ресурсы)
-   можно переиспользовать. Всё игровое — в `src/game` и `src/config`.
-3. **Дизайн отделён от логики**. Интерфейс — это DOM-экраны в `index.html` со стилями
-   в `css/main.css`. Логика общается с ними только через `UIManager`
-   (`data-screen`, `data-action`, `data-ui`). Переверстать экраны можно, не трогая JS.
-4. **Бэкенд изолирован в `src/api`**. Сцены и UI не вызывают `fetch` напрямую —
-   только методы `ApiClient`. Появится реальное API — правится один слой.
-5. **Связь модулей — через события** (`EventBus`) и явные сервисы в `game`.
-   Никаких глобальных переменных (кроме `window.__algogol` для отладки).
-6. **Фиксированный шаг логики** (`1/60` с) и переменный рендер — предсказуемая
-   физика/движение при любой частоте монитора.
+1. **Ядро не знает о конкретной игре.** `game` использует сервисы `core`; `ui` и `api` —
+   самостоятельные адаптеры; `Game` — композиционный корень, который собирает сервисы (включая
+   `UIManager`) и передаёт их сценам. `src/main.js` — единственное место, где соединяются сайт,
+   вкладки, настройки и игра.
+2. **Два уровня интерфейса не смешиваются.**
+   - **Сайт** — вкладки «Знакомство», «Кодеры», «Игра», «Настройки»: `TabNavigation`,
+     `SettingsPanel`, `Toast`; разметка в `index.html`, стили в `css/main.css`.
+   - **Игровая сцена** — `#game-stage` внутри вкладки «Игра»: canvas и DOM-экраны `UIManager`
+     (`data-screen`, `data-action`, `data-ui`). Сейчас сцена скрыта до подключения бэкенда.
+3. **Бэкенд изолирован в `src/api`.** Сцены и UI не вызывают `fetch` напрямую — только методы
+   `ApiClient`. Появится реальное API — правится один слой.
+4. **Связь модулей — через события** (`EventBus`) и явные сервисы в `game`. Глобальные
+   переменные — только `window.__algogol` и `window.__algogolSite` для отладки.
+5. **Фиксированный шаг логики** (`1/60` с) и переменный рендер — предсказуемое движение
+   при любой частоте монитора.
+6. **Настройки — единая точка правды.** `SettingsManager` применяет значения к `AudioManager`
+   и `Renderer`, сохраняет их в `Storage` и сообщает об изменениях событием `settings:changed`.
+   UI только отображает состояние и вызывает методы сервиса.
 
 ## Структура проекта
 
 ```
 algogol/
-├── index.html                  # Точка входа: canvas, DOM-экраны (loading/menu/hud/pause), <meta algogol-api>
+├── index.html                  # шапка, 4 вкладки, панели, скрытая игровая сцена, toast
 ├── css/
-│   └── main.css                # Временные стили каркаса; все значения — в CSS-переменных
+│   └── main.css                # дизайн-система, компоненты, адаптивность, reduced motion
 ├── assets/
-│   ├── favicon.svg
-│   ├── images/                 # Графика (пока пусто)
-│   ├── audio/                  # Звуки и музыка (пока пусто)
+│   ├── favicon.svg             # иконка в палитре проекта
+│   ├── fonts/
+│   │   ├── nunito-cyrillic.woff2
+│   │   ├── nunito-latin.woff2
+│   │   └── OFL.txt             # лицензия шрифта
+│   ├── images/                 # графика (пока пусто)
+│   ├── audio/                  # звуки и музыка (пока пусто)
 │   └── data/                   # JSON-данные: уровни, баланс и т. п. (пока пусто)
 ├── src/
-│   ├── main.js                 # Bootstrap: конфиг → Game → регистрация сцен → start()
+│   ├── main.js                 # bootstrap: конфиг → Game → UI сайта → вкладки → start()
 │   ├── config/
-│   │   └── gameConfig.js       # CONFIG (разрешение, цикл, API) и KEY_BINDINGS (управление)
-│   ├── core/                   # Движок, не знает о конкретной игре
+│   │   └── gameConfig.js       # CONFIG (версия, viewport, цикл, settings, API) и KEY_BINDINGS
+│   ├── core/                   # Движок и общие сервисы
 │   │   ├── Game.js             # Сборка сервисов, связка цикла и сцен
 │   │   ├── GameLoop.js         # requestAnimationFrame + фиксированный шаг + пауза
 │   │   ├── Scene.js            # Базовый класс сцены (enter/update/render/exit)
 │   │   ├── SceneManager.js     # Регистрация и переключение сцен
-│   │   ├── Renderer.js         # Canvas 2D: DPR, resize, clear
-│   │   ├── InputManager.js     # Клавиатура (действия) и указатель
+│   │   ├── Renderer.js         # Canvas 2D: DPR, resize, setMaxPixelRatio, clear
+│   │   ├── InputManager.js     # Клавиатура (действия) и указатель; setEnabled
 │   │   ├── AssetLoader.js      # Загрузка изображений/аудио/JSON по манифесту
-│   │   ├── AudioManager.js     # Звуковые эффекты, mute/volume (хранятся в Storage)
+│   │   ├── AudioManager.js     # Звук, mute/volume (хранятся в Storage)
+│   │   ├── SettingsManager.js  # Звук + графика + движение: применение, сохранение, сброс
 │   │   ├── Storage.js          # localStorage с префиксом и JSON
 │   │   ├── EventBus.js         # Подписки/события
 │   │   └── events.js           # Имена событий (EVENTS)
 │   ├── game/                   # Всё, что специфично для Algogol
-│   │   ├── assets.js           # Манифест ресурсов для AssetLoader
+│   │   ├── assets.js           # Манифест ресурсов для AssetLoader (пока пуст)
 │   │   ├── scenes/
 │   │   │   ├── BootScene.js    # Загрузка ресурсов → меню
-│   │   │   ├── MenuScene.js    # Главное меню
-│   │   │   └── GameScene.js    # Игровая сцена (сейчас — песочница-заглушка)
+│   │   │   ├── MenuScene.js    # Меню движка (сейчас в скрытой сцене)
+│   │   │   └── GameScene.js    # Песочница-заглушка (сейчас в скрытой сцене)
 │   │   ├── state/
 │   │   │   └── GameState.js    # Состояние сессии (счёт, статус), события изменений
 │   │   ├── entities/
@@ -66,7 +75,10 @@ algogol/
 │   │   │   └── Target.js       # Цель (заглушка)
 │   │   └── systems/            # (создать при необходимости) физика, коллизии, ИИ, правила
 │   ├── ui/
-│   │   └── UIManager.js        # Показ экранов, setText, делегирование data-action
+│   │   ├── UIManager.js        # Экраны и HUD игровой сцены, setText, делегирование data-action
+│   │   ├── TabNavigation.js    # Вкладки сайта: клики, клавиатура, хэш, tab:changed
+│   │   ├── SettingsPanel.js    # Контроллер вкладки «Настройки»
+│   │   └── Toast.js            # Всплывающие уведомления
 │   ├── api/
 │   │   ├── HttpClient.js       # fetch-обёртка: baseUrl, таймаут, JSON, токен, ApiError
 │   │   └── ApiClient.js        # Методы будущего API (auth, профиль, матчи, рейтинг)
@@ -74,6 +86,8 @@ algogol/
 │       └── math.js             # clamp, lerp, randomRange, randomInt, distance
 ├── docs/
 │   └── ARCHITECTURE.md         # Этот документ
+├── scripts/
+│   └── serve.ps1               # Локальный статический сервер для Windows
 ├── .editorconfig
 ├── .gitignore
 ├── .nojekyll                   # Для GitHub Pages
@@ -84,9 +98,98 @@ algogol/
 
 ### Запуск
 
-`src/main.js` читает конфиг (в т. ч. `<meta name="algogol-api">`), создаёт `Game`
-и регистрирует сцены `boot`, `menu`, `game`. Затем `game.start()` запускает цикл
-и переводит игру в `boot`.
+`src/main.js`:
+
+1. Читает конфиг (в т. ч. `<meta name="algogol-api">`) и создаёт `Game`. Конструктор `Game`
+   собирает `bus`, `storage`, `renderer`, `input`, `assets`, `audio`, `settings` (`SettingsManager`),
+   `ui` (`UIManager`), `api` и `scenes`.
+2. Регистрирует сцены `boot`, `menu`, `game` (они работают внутри `#game-stage`).
+3. Создаёт `Toast`, `SettingsPanel` (связывает форму настроек с `game.settings`) и
+   `TabNavigation`, вызывает `tabs.init()` — активной становится вкладка из хэша адреса
+   или первая («Знакомство»). Начальная вкладка выбирается без события `tab:changed`.
+4. Подписывается на `tab:changed` и `scene:changed`, чтобы управлять игровым циклом и вводом:
+   - игровой цикл снимается с паузы только на вкладке «Игра»;
+   - `input.setEnabled(true)` включается только когда открыта вкладка «Игра» **и** активна
+     сцена `game`; настройки, вкладки и остальной сайт не теряют стрелки/Esc из-за игровых
+     привязок. При выключении зажатые действия и указатель сбрасываются.
+5. Запускает `game.start()`: цикл стартует, `BootScene` загружает манифест ресурсов и переходит
+   в `menu`. Вся эта жизнь идёт в скрытом `#game-stage`, пока бэкенд не подключён.
+6. Выставляет `document.querySelectorAll('[data-app-version]')` версию из конфига.
+
+Если стартовая вкладка не «Игра», цикл сразу ставится на паузу (при этом `render` продолжает
+вызываться, чтобы движок был готов к показу).
+
+### Вкладки сайта
+
+Разметка в `index.html`:
+
+```html
+<nav class="tabs" id="site-tabs" role="tablist" aria-label="Разделы сайта">
+  <button role="tab" id="tab-game" aria-controls="panel-game" data-tab="game">Игра</button>
+  ...
+</nav>
+...
+<section id="panel-game" role="tabpanel" aria-labelledby="tab-game" data-tab-panel="game" hidden>
+  ...
+</section>
+```
+
+`TabNavigation` (`src/ui/TabNavigation.js`):
+
+- находит кнопки `[role="tab"][data-tab]` внутри `#site-tabs` и панели по `aria-controls`;
+- `select(name)` выставляет `aria-selected`, `tabIndex` (0 у активной, −1 у остальных),
+  скрывает/показывает панели через `hidden`, обновляет хэш (`history.replaceState`) и испускает
+  `EVENTS.TAB_CHANGED` `{ tab, previous }`, только если вкладка действительно сменилась;
+- обрабатывает клики, **← / →**, **Home / End** (фокус переходит на выбранную вкладку),
+  `hashchange` и элементы `[data-tab-link="name"]` из любого места страницы (например, кнопка
+  на витрине «Игры» ведёт в «Настройки» и переводит фокус на вкладку);
+- при реальной смене вкладки прокручивает страницу к началу;
+- `init()` выбирает вкладку из `location.hash`, иначе `initial` или первую; принимает
+  `#intro`, `#coders`, `#game`, `#settings`.
+
+`UIManager` управляет только экранами внутри `#game-stage` (`data-screen`) и к вкладкам сайта
+отношения не имеет.
+
+#### Владение вкладками
+
+| Вкладка | Разметка | Статус | Кто меняет |
+| --- | --- | --- | --- |
+| Знакомство | `<section id="panel-intro">`, `[data-placeholder="intro"]` | Заглушка | другая команда |
+| Кодеры | `<section id="panel-coders">`, `[data-placeholder="coders"]` | Заглушка | другая команда |
+| Игра | `<section id="panel-game">`: `[data-game-wait]` + скрытый `#game-stage` | Витрина ожидания | наша команда |
+| Настройки | `<section id="panel-settings">`, `[data-settings]` | Готово | наша команда |
+
+Заменяя заглушки «Знакомство» и «Кодеры», сохраняйте `id` панели, `role="tabpanel"`,
+`aria-labelledby`, `data-tab-panel`, `tabindex="0"` и `data-placeholder` — шапка, вкладки,
+подвал, стили и навигация останутся рабочими. Внутри панелей можно использовать общие классы
+`.panel-head`, `.eyebrow`, `.title`, `.lead`, `.btn`, `.chip`, `.stub-card` и т. д.
+
+### Вкладка «Игра» и ожидание бэкенда
+
+Пока бэкенд не готов, вкладка «Игра» показывает витрину `[data-game-wait]`:
+
+- тёмно-синий hero «Игра ждёт бэкенд» с золотым чипом статуса, описанием и главной кнопкой
+  «Настроить звук и графику» (`data-tab-link="settings"`);
+- карточку «Готовность клиента» с прогрессом `3 из 5`: готовые пункты (движок/сцены/цикл,
+  ввод/звук/настройки, слой API и интерфейс сайта), ожидающий бэкенд и следующий шаг — геймплей.
+
+Игровая сцена `#game-stage` (canvas `#game-canvas` + `#ui-root` с экранами `loading`, `menu`,
+`hud`, `pause`) лежит в той же панели, но имеет атрибут `hidden` и нулевой размер для
+пользователя. `GameScene` (песочница) остаётся зарегистрированной, но посетителю недоступна:
+кнопки «Играть» внутри скрытой сцены не видны и не нажимаются.
+
+**Когда бэкенд появится:**
+
+1. В `index.html` скрыть `[data-game-wait]` и снять `hidden` с `#game-stage` (при необходимости
+   перенести витрину в стартовый экран сцены).
+2. Реализовать контракт в `src/api/ApiClient.js` и вызывать его из сцен через `this.game.api`.
+3. Заменить `GameScene`/`Player`/`Target` на реальный геймплей; при необходимости добавить
+   системы в `src/game/systems/` и новые экраны `UIManager` (`data-screen="..."`), не меняя
+   вкладки и настройки.
+4. Если игровые экраны должны открываться сразу на вкладке «Игра» без меню, поправить
+   `BootScene`/`MenuScene` и стартовую сцену в `Game.start()`.
+5. `main.js` уже снимает цикл с паузы на вкладке «Игра» и включает `input` при активной сцене
+   `game`, так что дополнительная синхронизация не нужна.
 
 ### Кадр
 
@@ -98,17 +201,18 @@ requestAnimationFrame
   └─ Game.#update: после шагов вызывается input.endFrame() (сброс wasPressed)
 ```
 
-`alpha` (0..1) — доля времени до следующего шага логики; нужна для плавной
-интерполяции отрисовки, если она понадобится.
+`alpha` (0..1) — доля времени до следующего шага логики; нужна для плавной интерполяции
+отрисовки, если она понадобится. `loop.pause()` останавливает только `update`, `render`
+продолжает работать; `loop.resume()` сбрасывает накопленное время, чтобы игра не «прыгнула».
 
 ### Сцены
 
-Сцена — наследник `Scene` с методами `enter(params)`, `update(dt)`, `render(alpha)`,
-`exit()`. Доступ к сервисам — через `this.game` (`renderer`, `input`, `ui`, `bus`,
-`scenes`, `api`, `storage`, `assets`, `audio`, `config`, `loop`).
+Сцена — наследник `Scene` с методами `enter(params)`, `update(dt)`, `render(alpha)`, `exit()`.
+Доступ к сервисам — через `this.game` (`renderer`, `input`, `ui`, `bus`, `scenes`, `api`,
+`storage`, `assets`, `audio`, `settings`, `config`, `loop`).
 
-Сцена может сама вызвать `this.game.scenes.goTo('menu')` из `enter()`
-(так делает `BootScene` после загрузки ресурсов).
+Сцена может сама вызвать `this.game.scenes.goTo('menu')` из `enter()` (так делает `BootScene`
+после загрузки ресурсов).
 
 **Как добавить сцену (например, экран результатов):**
 
@@ -126,7 +230,7 @@ requestAnimationFrame
    }
    ```
 
-2. В `index.html` добавить экран:
+2. В `index.html` добавить экран внутрь `#ui-root`:
 
    ```html
    <section class="screen" data-screen="results" hidden>
@@ -138,20 +242,27 @@ requestAnimationFrame
 3. В `src/main.js` зарегистрировать: `game.scenes.register('results', new ResultsScene(game))`.
 4. Переходить: `this.game.scenes.goTo('results', { score })`.
 
+Помните: пока `#game-stage` скрыт, экраны `UIManager` видны только после снятия `hidden`
+(см. раздел про вкладку «Игра»).
+
 ### События (EventBus)
 
-`game.bus.on(type, handler)` возвращает функцию отписки. Подписки, оформленные
-в `enter()`, обязательно снимайте в `exit()`.
+`game.bus.on(type, handler)` возвращает функцию отписки. Подписки, оформленные в `enter()`,
+обязательно снимайте в `exit()`.
 
 | Событие | Когда | Payload |
 | --- | --- | --- |
-| `ui:action` | Клик по `[data-action]` | `{ action, element }` |
+| `ui:action` | Клик по `[data-action]` внутри `#ui-root` | `{ action, element }` |
 | `input:action` | Нажата клавиша действия (работает и на паузе) | `{ action, code }` |
 | `scene:changed` | Сцена стала активной | `{ name, previous }` |
+| `tab:changed` | Переключена вкладка сайта | `{ tab, previous }` |
+| `settings:changed` | Изменилась настройка или выполнен сброс | `{ key, value, settings }` |
 | `game:state-reset` | Сброс состояния сессии | — |
 | `game:score-changed` | Изменился счёт | `{ score }` |
 
-Новые имена добавляйте в `src/core/events.js`.
+Новые имена добавляйте в `src/core/events.js`. В `settings:changed` ключи: `audio.muted`,
+`audio.volume`, `graphics.quality`, `motion.reduce`; при сбросе — `key: 'reset'`, `value: null`.
+`settings` — снимок `SettingsManager.snapshot()`.
 
 ### Ввод
 
@@ -159,38 +270,91 @@ requestAnimationFrame
 (не зависит от раскладки). Два способа использования:
 
 - опрос: `input.isDown('moveLeft')`, `input.wasPressed('pause')`;
-- событие `input:action` — срабатывает по нажатию и **работает, пока цикл на паузе**
+- событие `input:action` — срабатывает по нажатию и работает, пока цикл на паузе
   (поэтому пауза обрабатывается через него).
 
-Указатель: `input.pointer` → `{ x, y, down, pressed }` в логических координатах
-холста (0..1280, 0..720). Клавиши игнорируются, если фокус в `input/textarea/select`
-или в `contenteditable`.
+`InputManager.setEnabled(enabled)` включает/выключает перехват. `main.js` держит ввод
+выключенным везде, кроме вкладки «Игра» с активной сценой `game`; при выключении сбрасываются
+зажатые действия и кнопка указателя. Клавиши также игнорируются, если фокус в
+`input/textarea/select` или `contenteditable`.
 
-### UI и дизайн
+Указатель: `input.pointer` → `{ x, y, down, pressed }` в логических координатах холста
+(0..1280, 0..720).
 
-Вся вёрстка — в `index.html` внутри `#ui-root`, стили — в `css/main.css`.
+### UI: сайт и игровая сцена
 
-- `[data-screen="name"]` — экран, управляется `ui.show(name)` / `ui.hide(name)` / `ui.hideAll()`.
-- `[data-action="x"]` — любой кликабельный элемент; клик уходит в шину как `ui:action`.
+**Сайт.** Вёрстка — `index.html`, стили — `css/main.css`:
+
+- `#site-tabs [role="tab"][data-tab]` + панели `[data-tab-panel]` — вкладки, `TabNavigation`;
+- `[data-settings]` — форма настроек, `SettingsPanel`:
+  - `[data-setting="sound"]` — чекбокс «Звук в игре» (включён = не muted);
+  - `[data-setting="volume"]` — `input[type=range]` 0..100, шлёт `input`;
+  - `[data-setting="quality"]` — радиокнопки `high | medium | low`;
+  - `[data-setting="reduce-motion"]` — чекбокс «Уменьшить движение»;
+  - `[data-action="reset-settings"]` — сброс;
+  - `[data-ui="volume-value" | "sound-hint" | "quality-hint" | "save-state"]` — тексты;
+- `[data-tab-link="name"]` — переход на вкладку из любого места;
+- `[data-toast]` — live-region уведомлений, `Toast` (`show(message)`, автоскрытие через 2.4 с);
+- `[data-app-version]` — версия из конфига.
+
+**Игровая сцена** (`#ui-root`):
+
+- `[data-screen="name"]` — экран, управляется `ui.show(name)` / `ui.hide(name)` / `ui.hideAll()`;
+- `[data-action="x"]` — любой кликабельный элемент; клик уходит в шину как `ui:action`;
 - `[data-ui="key"]` — текст, обновляется через `ui.setText(key, value)`.
 
-Чтобы подключить новый дизайн, достаточно переписать разметку экранов (сохранив
-атрибуты) и `css/main.css`. Игровая графика рисуется в canvas (`Renderer`,
-`entities`, `Scene.render`), её палитра — в `CONFIG.viewport.background` и сущностях.
+### Настройки
+
+`SettingsManager` (`src/core/SettingsManager.js`) — сервис без привязки к DOM:
+
+- Читает `audio:muted`, `audio:volume` (через `AudioManager`), `graphics:quality` и
+  `motion:reduce` из `Storage` при старте. Некорректные значения заменяются defaults из
+  `CONFIG.settings`.
+- `snapshot()` → `{ audio: { muted, volume }, graphics: { quality, maxPixelRatio, pixelRatio,
+  bufferWidth, bufferHeight }, motion: { reduce } }`.
+- `setMuted(bool)`, `setVolume(0..1)` (с `clamp`), `setQuality('high'|'medium'|'low')`,
+  `setReduceMotion(bool)` — применяют значение, записывают в `Storage` и испускают
+  `settings:changed`.
+- `reset()` — возвращает значения из `CONFIG.settings`, удаляет все ключи настроек из `Storage`
+  и испускает `settings:changed` с `key: 'reset'`.
+- Качество графики: `Renderer.setMaxPixelRatio()` пересчитывает буфер canvas
+  (`round(width × min(devicePixelRatio, maxPixelRatio))`), не меняя логическое разрешение
+  1280×720 и масштаб контекста. `high` → 2, `medium` → 1.5, `low` → 1.
+- Уменьшение движения: `SettingsPanel` выставляет `document.documentElement.dataset.reduceMotion`
+  (`"true"` / `"false"`); CSS-правила `html[data-reduce-motion="true"]` отключают анимации,
+  переходы, падающий снег и демо-точки. Системный `prefers-reduced-motion: reduce` действует
+  аналогично независимо от настройки.
+
+`SettingsPanel` (`src/ui/SettingsPanel.js`) не хранит состояние сам: по событию
+`settings:changed` он перерисовывает контролы из `snapshot()`, обновляет подсказки и статус
+«Сохранено» (через 2 с возвращается к «Изменения сохраняются автоматически»), а по сбросу
+показывает Toast «Настройки сброшены». При выключенном звуке ползунок громкости заблокирован;
+громкость `0` допустима и не подменяется значением по умолчанию (это исправлено в
+`AudioManager`).
+
+Чтобы добавить настройку: расширьте `CONFIG.settings`, добавьте ключ в `SETTINGS_KEYS`,
+метод и применение в `SettingsManager`, разметку с `data-setting` в `index.html` и обработку
+в `SettingsPanel` + описание в `snapshot()`.
 
 ### Состояние и сохранения
 
-- `GameState` — данные текущей сессии в памяти (счёт, статус), создаётся в `GameScene.enter()`.
+- `GameState` — данные текущей игровой сессии в памяти (счёт, статус), создаётся в
+  `GameScene.enter()`.
 - `Storage` — долгоживущие данные в `localStorage` с префиксом `algogol:`
-  (настройки звука, токен, будущие рекорды). Пример: `storage.get('audio:muted', false)`.
+  (`Storage.get/set/remove`, JSON, безопасные ошибки). Ключи настроек:
+  `audio:muted`, `audio:volume`, `graphics:quality`, `motion:reduce` (полные имена —
+  `algogol:audio:muted` и т. д.). Токен API хранится как `auth-token`.
 
-### Ресурсы и звук
+### Ресурсы, шрифты и звук
 
-Манифест — `src/game/assets.js` (`images`, `audio`, `json`). `BootScene` вызывает
-`assets.loadAll(ASSETS, onProgress)` и обновляет прогресс на экране загрузки.
-Доступ: `assets.getImage('player')`, `assets.getJson('levels')`; звук:
-`audio.play('click')` (ключ из манифеста). Если файл не загрузился, загрузка
-прерывается с понятной ошибкой в консоли.
+- Манифест ресурсов — `src/game/assets.js` (`images`, `audio`, `json`). `BootScene` вызывает
+  `assets.loadAll(ASSETS, onProgress)` и обновляет прогресс на экране загрузки. Доступ:
+  `assets.getImage('player')`, `assets.getJson('levels')`; звук: `audio.play('click')`
+  (ключ из манифеста). Сейчас манифест пуст, звуковых файлов нет.
+- Шрифт Nunito подключён локально в `css/main.css` через `@font-face` из
+  `assets/fonts/nunito-cyrillic.woff2` и `nunito-latin.woff2` (диапазоны `unicode-range`),
+  поэтому сайт не делает внешних запросов. Лицензия — `assets/fonts/OFL.txt`.
+- Дизайн-токены (палитра, радиусы, тени, шрифты) — CSS-переменные в `:root` в `css/main.css`.
 
 ### Интеграция с бэкендом
 
@@ -224,15 +388,22 @@ try {
 
 ### Отладка
 
-В консоли браузера доступен `window.__algogol` — экземпляр `Game`:
-`__algogol.scenes.currentName`, `__algogol.bus`, `__algogol.api`, `__algogol.loop` и т. д.
+В консоли браузера доступны:
+
+- `window.__algogol` — экземпляр `Game`: `__algogol.scenes.currentName`,
+  `__algogol.settings.snapshot()`, `__algogol.bus`, `__algogol.api`, `__algogol.loop` и т. д.;
+- `window.__algogolSite` — `{ tabs, settings, toast }`: `tabs.select('game')`,
+  `tabs.current`, `tabs.names`, `settings.dispose()`.
 
 ## Соглашения
 
-- Только ES-модули, `const`/`let`, приватные поля `#`; отступ 2 пробела, `;` в конце инструкций.
+- Только ES-модули, `const`/`let`, приватные поля `#`; отступ 2 пробела, `;` в конце инструкций,
+  переводы строк LF (`.editorconfig`).
 - Имена файлов: классы — `PascalCase.js`, остальное — `camelCase.js`.
-- `core` не импортирует `game`, `ui`, `api`; `game` не импортирует `ui`/`api` напрямую
-  (только через `this.game.ui` / `this.game.api`).
+- `core` не импортирует `game`; `game` не импортирует `ui`/`api` напрямую (только через
+  `this.game.ui` / `this.game.api`). `core/Game.js` — композиционный корень, который подключает
+  `UIManager`; другой связи `core` с `ui` нет.
+- Тексты интерфейса — на русском; комментарии в коде — на русском.
 - Сборщика нет намеренно. Если позже понадобится (TypeScript, минификация, тесты) —
   можно добавить Vite: текущая структура модулей совместима без переписывания.
 
@@ -253,9 +424,12 @@ npx serve .
 
 ## Что дальше
 
-- [ ] Дизайн: макеты → вёрстка экранов + `css/main.css` (атрибуты `data-*` сохранить).
+- [x] Дизайн-система из Figma: палитра, Nunito, компоненты, адаптивность, reduced motion.
+- [x] Вкладки сайта и доступная навигация; «Настройки» реализованы и сохраняются.
+- [x] Витрина ожидания бэкенда на вкладке «Игра»; движок и песочница скрыты.
+- [ ] Вкладки «Знакомство» и «Кодеры»: заменить заглушки контентом другой команды.
+- [ ] Бэкенд: реализовать контракт в `ApiClient` и подключить `#game-stage` на вкладке «Игра».
 - [ ] Геймплей: заменить `GameScene` и сущности-заглушки, добавить `src/game/systems/`.
 - [ ] Мобильное управление: экранный джойстик/свайпы → новые действия в `KEY_BINDINGS`/`InputManager`.
 - [ ] Звук и музыка: файлы в `assets/audio/`, манифест, `audio.play(...)`.
-- [ ] Бэкенд: реализовать контракт в `ApiClient`, экраны входа/рейтинга, синхронизация результата.
 - [ ] GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `/ (root)`.

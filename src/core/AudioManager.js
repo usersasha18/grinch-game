@@ -1,5 +1,8 @@
 import { clamp } from '../utils/math.js';
 
+const DEFAULT_MUTED = false;
+const DEFAULT_VOLUME = 0.8;
+
 /**
  * Звук: короткие эффекты через HTMLAudioElement.
  * Громкость/выключение звука сохраняются в Storage.
@@ -13,12 +16,28 @@ export class AudioManager {
    * @param {object} options
    * @param {import('./AssetLoader.js').AssetLoader} options.assets
    * @param {import('./Storage.js').Storage} options.storage
+   * @param {{ muted?: boolean, volume?: number }} [options.defaults] значения по умолчанию
    */
-  constructor({ assets, storage }) {
+  constructor({ assets, storage, defaults = {} }) {
     this.assets = assets;
     this.storage = storage;
-    this.muted = Boolean(storage.get('audio:muted', false));
-    this.volume = clamp(Number(storage.get('audio:volume', 0.8)) || 0.8, 0, 1);
+
+    const defaultVolume = Number(defaults.volume);
+    this.defaults = {
+      muted: Boolean(defaults.muted ?? DEFAULT_MUTED),
+      volume: Number.isFinite(defaultVolume)
+        ? clamp(defaultVolume, 0, 1)
+        : DEFAULT_VOLUME,
+    };
+
+    this.muted = Boolean(storage.get('audio:muted', this.defaults.muted));
+
+    // Важно: громкость 0 — валидное значение, поэтому не используем `||`
+    const savedVolume = storage.get('audio:volume', null);
+    const parsedVolume = savedVolume === null ? NaN : Number(savedVolume);
+    this.volume = Number.isFinite(parsedVolume)
+      ? clamp(parsedVolume, 0, 1)
+      : this.defaults.volume;
   }
 
   /**
@@ -57,7 +76,9 @@ export class AudioManager {
   }
 
   setVolume(volume) {
-    this.volume = clamp(Number(volume) || 0, 0, 1);
+    const next = Number(volume);
+    if (!Number.isFinite(next)) return;
+    this.volume = clamp(next, 0, 1);
     this.storage.set('audio:volume', this.volume);
   }
 }
