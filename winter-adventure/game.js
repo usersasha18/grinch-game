@@ -23,6 +23,15 @@ let level = 1;
 let gifts = [];
 let collected = 0;
 let bestScore = 0;
+let campaignTotal = Number(localStorage.getItem('grinch-campaign-score') || 0);
+const homeScore = document.querySelector('[data-home-score]');
+const homeHint = document.querySelector('[data-home-hint]');
+
+function updateHomeScore() {
+  if (homeScore) homeScore.textContent = String(campaignTotal);
+}
+
+updateHomeScore();
 
 function startLevel(number) {
   level = number;
@@ -162,6 +171,9 @@ function drawFrame() {
           player.y < gift.y + 24 && player.y + 60 > gift.y) {
         gift.taken = true;
         collected += 1;
+        campaignTotal += 1;
+        localStorage.setItem('grinch-campaign-score', String(campaignTotal));
+        updateHomeScore();
       }
     }
     if (grinchSprite.complete && grinchSprite.naturalWidth > 0) {
@@ -191,6 +203,18 @@ function screenPoint(event) {
   const rect = canvas.getBoundingClientRect();
   return { x: ((event.clientX - rect.left) / rect.width) * WIDTH, y: ((event.clientY - rect.top) / rect.height) * HEIGHT };
 }
+
+homeHint?.addEventListener('click', () => {
+  const hints = [
+    'Подпрыгивай у подарков на верхних площадках.',
+    'На каждом уровне нужно собрать все подарки.',
+    'Стрелки ведут Гринча к подаркам, пробел помогает прыгать.',
+    'Ищи подарки по всей площадке Ктограда.',
+  ];
+  const hint = hints[Math.floor(Math.random() * hints.length)];
+  homeHint.querySelector('strong').textContent = hint;
+  homeHint.querySelector('small').textContent = 'Нажми ещё раз — будет новая подсказка';
+});
 
 canvas.addEventListener('pointermove', (event) => { pointer = screenPoint(event); });
 canvas.addEventListener('pointerdown', (event) => {

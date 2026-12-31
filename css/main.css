@@ -613,6 +613,36 @@ svg {
   line-height: 1.2;
 }
 
+.intro-footer__item strong,
+.intro-footer__item small {
+  display: block;
+}
+
+.intro-footer__item strong {
+  margin-top: 0.35rem;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.intro-footer__item small {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.intro-footer__item--hint {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.intro-footer__item--hint:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
 /* --------------------------------------------------------------------------
    Вкладка «Кодеры» (реальные данные и стиль из E:\zpbr): команда
    «Алгоритмика» — 5 карточек в ряд, круглые аватары 150×150 с рамкой
