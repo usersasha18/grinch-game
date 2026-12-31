@@ -4,7 +4,7 @@
  */
 export const CONFIG = Object.freeze({
   game: Object.freeze({
-    title: 'Algogol',
+    title: 'Гринч спасает Новый год',
     version: '0.2.0',
   }),
 
