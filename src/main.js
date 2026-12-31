@@ -7,6 +7,8 @@ import { GameScene } from './game/scenes/GameScene.js';
 import { SettingsPanel } from './ui/SettingsPanel.js';
 import { TabNavigation } from './ui/TabNavigation.js';
 import { Toast } from './ui/Toast.js';
+import { WinterAdventureScene } from './game/scenes/WinterAdventureScene.js';
+import '../winter-adventure/game.js';
 
 /**
  * Точка входа: собирает игру, вкладки сайта и настройки, затем запускает ядро.
@@ -46,7 +48,9 @@ function bootstrap() {
   game.scenes
     .register('boot', new BootScene(game))
     .register('menu', new MenuScene(game))
-    .register('game', new GameScene(game));
+    .register('game', new GameScene(game))
+    .register('winter-adventure', new WinterAdventureScene(game));
+  game.ui.root.hidden = true;
 
   // Сайт: вкладки, настройки, уведомления
   const toast = new Toast(document.querySelector('[data-toast]'));
@@ -62,34 +66,46 @@ function bootstrap() {
     element.textContent = game.config.game.version;
   });
 
-  // Вкладки — это сайт, а игровой цикл и перехват клавиш нужны только когда
-  // открыта вкладка «Игра» и запущена игровая сцена (сейчас ждём бэкенд).
+  // Игровая сцена включается только на вкладке «Игра»; сайт сохраняет
+  // исходное поведение вкладок и останавливает цикл при уходе с игры.
   let activeTab = tabs.current;
   let activeScene = game.scenes.currentName;
 
   const syncGameState = ({ tabChanged = false } = {}) => {
     const onGameTab = activeTab === 'game';
 
-    if (tabChanged) {
+    if (activeScene === 'winter-adventure') {
+      if (onGameTab) game.loop.resume();
+      else game.loop.pause();
+    } else if (tabChanged) {
       if (onGameTab) {
-        // Не снимаем паузу, если игрок сам открыл экран «Пауза»
-        if (!game.ui.isVisible('pause')) {
-          game.loop.resume();
-        }
+        if (!game.ui.isVisible('pause')) game.loop.resume();
       } else {
         game.loop.pause();
       }
     }
-
-    game.input.setEnabled(onGameTab && activeScene === 'game');
+    game.input.setEnabled(onGameTab && activeScene === 'winter-adventure');
   };
 
   game.bus.on(EVENTS.TAB_CHANGED, ({ tab }) => {
     activeTab = tab;
     syncGameState({ tabChanged: true });
+    if (tab === 'game' && activeScene !== 'winter-adventure') {
+      game.scenes.goTo('winter-adventure');
+    } else if (tab !== 'game' && activeScene === 'winter-adventure') {
+      game.scenes.goTo('menu');
+    }
   });
   game.bus.on(EVENTS.SCENE_CHANGED, ({ name }) => {
     activeScene = name;
+    if (activeTab === 'game' && name !== 'winter-adventure') {
+      game.scenes.goTo('winter-adventure');
+      return;
+    }
+    if (activeTab !== 'game' && name === 'winter-adventure') {
+      game.scenes.goTo('menu');
+      return;
+    }
     syncGameState();
   });
 

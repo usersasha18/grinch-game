@@ -13,3 +13,6 @@ desktop.ini
 *.log
 .env
 node_modules/
+.venv-pygbag/
+build/
+__pycache__/

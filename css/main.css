@@ -667,6 +667,10 @@ svg {
   border-radius: 50%;
 }
 
+.coder-card__avatar:has(img) {
+  background: var(--surface-soft);
+}
+
 .coder-card__avatar::before,
 .coder-card__avatar::after {
   content: "";
@@ -1486,10 +1490,23 @@ kbd {
   box-shadow: 0 30px 70px -32px rgba(24, 50, 74, 0.7);
 }
 
-.game-canvas {
+.game-canvas,
+.winter-game {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.winter-game {
+  position: absolute;
+  inset: 0;
+}
+
+.winter-game canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
 
 .ui-root {
@@ -1786,6 +1803,172 @@ kbd {
   .tab {
     padding: 0.48rem 0.36rem;
     font-size: 0.79rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Вкладка «Описание»
+   -------------------------------------------------------------------------- */
+.tab-panel--description {
+  min-height: 420px;
+}
+
+.title-desc {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.28fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) 0;
+  color: var(--forest-dark);
+}
+
+.titl-right {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--forest-dark);
+}
+
+.titl-right h1 {
+  margin: 0 0 1.25rem;
+  color: var(--forest-dark);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+}
+
+.subtitle-desc {
+  color: var(--forest-dark);
+  line-height: 1.7;
+}
+
+.subtitle-desc p + p {
+  margin-top: 0.85rem;
+}
+
+.subtitle-desc ul {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.7rem 0 1rem;
+  padding-left: 1.4rem;
+}
+
+.title-left {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+.title-button {
+  position: relative;
+  justify-self: stretch;
+  min-height: 64px;
+  padding: 0.8rem 2rem;
+  border: 3px solid var(--gold);
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--snow);
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(24, 50, 74, 0.18);
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.title-button::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 10%;
+  width: 80%;
+  height: 16px;
+  border-top: 2px solid rgba(255, 230, 240, 0.8);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #f2c14e 0 4px, transparent 5px) 0 4px / 20% 12px,
+    radial-gradient(circle, #d94b45 0 4px, transparent 5px) 25% 4px / 20% 12px,
+    radial-gradient(circle, #9bd65a 0 4px, transparent 5px) 50% 4px / 20% 12px,
+    radial-gradient(circle, #f2c14e 0 4px, transparent 5px) 75% 4px / 20% 12px,
+    radial-gradient(circle, #d94b45 0 4px, transparent 5px) 100% 4px / 20% 12px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  animation: title-garland 1.2s ease-in-out infinite alternate;
+}
+
+.title-button::after {
+  content: none;
+}
+
+.title-button:hover {
+  background: var(--forest-dark);
+  transform: translateY(-2px);
+}
+
+.title-image {
+  position: relative;
+  width: min(100%, 340px);
+}
+
+.title-image::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 5%;
+  width: 90%;
+  height: 22px;
+  border-top: 2px solid rgba(36, 49, 42, 0.8);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #f2c14e 0 5px, transparent 6px) 0 7px / 20% 18px,
+    radial-gradient(circle, #d94b45 0 5px, transparent 6px) 25% 7px / 20% 18px,
+    radial-gradient(circle, #8cc84b 0 5px, transparent 6px) 50% 7px / 20% 18px,
+    radial-gradient(circle, #f2c14e 0 5px, transparent 6px) 75% 7px / 20% 18px,
+    radial-gradient(circle, #d94b45 0 5px, transparent 6px) 100% 7px / 20% 18px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+.title-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@keyframes title-garland {
+  from { filter: brightness(0.8); }
+  to { filter: brightness(1.5); }
+}
+
+@media (max-width: 700px) {
+  .title-desc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .titl-right,
+  .title-left {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .title-left {
+    justify-items: start;
+  }
+
+  .title-button {
+    justify-self: start;
+    min-width: 200px;
+  }
+
+  .title-image {
+    width: min(100%, 240px);
   }
 }
 

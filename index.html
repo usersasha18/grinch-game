@@ -59,6 +59,9 @@
             </svg>
             <span>Настройки</span>
           </button>
+          <button class="tab" type="button" role="tab" id="tab-description" aria-controls="panel-description" aria-selected="false" tabindex="-1" data-tab="description">
+            <span>Описание</span>
+          </button>
         </nav>
       </div>
     </header>
@@ -95,9 +98,9 @@
            Вкладка 02 · Кодеры — команда «Алгоритмика» из E:\zpbr:
            заголовок, 14 участников (имя и роль) и оформление с круглыми
            аватарами в гирлянде из разноцветных огоньков.
-           Фото в папке-источнике отсутствуют, поэтому в аватарах показаны
-           инициалы. Чтобы поставить фото, замените <span> на
-           <img src="assets/images/team/photoN.jpg" alt="Имя">.
+           Предоставленные фотографии участников показаны в аватарах.
+           инициалы. Чтобы поставить фото, добавьте изображения в
+           `assets/images/team/` и укажите их в карточках ниже.
            ================================================================ -->
       <section class="tab-panel tab-panel--coders" id="panel-coders" role="tabpanel" aria-labelledby="tab-coders" data-tab-panel="coders" tabindex="0" hidden>
         <div class="panel-head">
@@ -107,35 +110,35 @@
 
         <div class="team-grid">
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>Г</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Глеб.jpg" alt="Глеб"></div>
             <div class="coder-card__info">
               <h3>Глеб</h3>
               <p>Python разработчик</p>
             </div>
           </div>
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>Д</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Денис.jpg" alt="Денис"></div>
             <div class="coder-card__info">
               <h3>Денис</h3>
               <p>Python разработчик</p>
             </div>
           </div>
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>Д</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Диана.jpg" alt="Диана"></div>
             <div class="coder-card__info">
               <h3>Диана</h3>
               <p>Python разработчик</p>
             </div>
           </div>
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>Д</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Даниил.jpg" alt="Даниил"></div>
             <div class="coder-card__info">
               <h3>Даниил</h3>
               <p>Python разработчик</p>
             </div>
           </div>
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>И</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Ваня.jpg" alt="Иван"></div>
             <div class="coder-card__info">
               <h3>Иван</h3>
               <p>Python разработчик</p>
@@ -143,35 +146,35 @@
           </div>
 
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>Т</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Тимур.jpg" alt="Тимур"></div>
             <div class="coder-card__info">
               <h3>Тимур</h3>
               <p>Frontend разработчик</p>
             </div>
           </div>
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>Н</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Никита.jpg" alt="Никита"></div>
             <div class="coder-card__info">
               <h3>Никита</h3>
               <p>Frontend разработчик</p>
             </div>
           </div>
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>Я</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Ярослав.jpg" alt="Ярослав"></div>
             <div class="coder-card__info">
               <h3>Ярослав</h3>
               <p>Frontend разработчик</p>
             </div>
           </div>
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>М</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Михаил.jpg" alt="Михаил"></div>
             <div class="coder-card__info">
               <h3>Михаил</h3>
               <p>Frontend разработчик</p>
             </div>
           </div>
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>Д</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Демид.jpg" alt="Демид"></div>
             <div class="coder-card__info">
               <h3>Демид</h3>
               <p>Дизайнер</p>
@@ -179,14 +182,14 @@
           </div>
 
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>Р</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Руслан.jpg" alt="Руслан"></div>
             <div class="coder-card__info">
               <h3>Руслан</h3>
               <p>Дизайнер</p>
             </div>
           </div>
           <div class="coder-card">
-            <div class="coder-card__avatar" aria-hidden="true"><span>В</span></div>
+            <div class="coder-card__avatar"><img src="assets/images/team/Влада.jpg" alt="Влада"></div>
             <div class="coder-card__info">
               <h3>Влада</h3>
               <p>Дизайнер</p>
@@ -266,20 +269,20 @@
            сцена включится здесь без перестройки остального сайта.
            ================================================================ -->
       <div class="game-stage" id="game-stage" hidden>
-        <canvas class="game-canvas" id="game-canvas" width="1280" height="720" aria-label="Игровое поле"></canvas>
-
+        <div class="winter-game" aria-label="Winter Adventure" hidden>
+          <canvas id="winter-adventure-canvas" width="900" height="600" aria-label="Winter Adventure: Гринч собирает подарки"></canvas>
+        </div>
+        <canvas id="game-canvas" width="1280" height="720" hidden></canvas>
         <div class="ui-root" id="ui-root">
           <section class="screen" data-screen="loading">
             <p class="loading__label">Загрузка… <span data-ui="loading-progress">0%</span></p>
           </section>
-
           <section class="screen screen--menu" data-screen="menu" hidden>
             <h1 class="menu__title">Algogol</h1>
             <p class="menu__subtitle">Праздничная игра появится здесь после подключения бэкенда.</p>
             <button class="btn btn--primary" type="button" data-action="start-game">Играть</button>
             <p class="menu__version">Версия <span data-ui="version">0.2.0</span></p>
           </section>
-
           <section class="hud" data-screen="hud" hidden>
             <div class="hud__bar">
               <p class="hud__score">Подарки: <strong data-ui="score">0</strong></p>
@@ -287,7 +290,6 @@
             </div>
             <p class="hud__hint">WASD или стрелки — движение · Esc — пауза</p>
           </section>
-
           <section class="screen screen--overlay" data-screen="pause" hidden>
             <div class="panel">
               <h2 class="panel__title">Пауза</h2>
@@ -469,6 +471,34 @@
               </svg>
               Сбросить настройки
             </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel tab-panel--description" id="panel-description" role="tabpanel" aria-labelledby="tab-description" data-tab-panel="description" tabindex="0" hidden>
+        <div class="title-desc">
+          <div class="titl-right">
+            <h1>Описание игры</h1>
+            <div class="subtitle-desc">
+              <p>Спасаем Новый год! — описание игры</p>
+              <p>В канун праздника злой дух Забывчивости похитил все подарки Ктограда. Если до полуночи город останется без сюрпризов — Новый год не наступит!</p>
+              <p>Вы — главный помощник Деда Мороза. Ваша миссия: спасти праздник, вернуть подарки и зажечь огни на главной ёлке.</p>
+              <p>Что предстоит делать:</p>
+              <ul>
+                <li>Исследовать заснеженный Ктоград: от пряничных домиков до ледяного замка на окраине.</li>
+                <li>Искать спрятанные подарки в сугробах, печных трубах, ледяных пещерах и на чердаках.</li>
+                <li>Решать новогодние задачи: распутывать гирлянды-головоломки, подбирать коды к сундукам по подсказкам жителей, чинить сломанные игрушки, печь волшебное печенье для лесных зверей.</li>
+                <li>Помогать горожанам: починить часы на ратуше, разогнать метель над детским садом, доставить письма на Северный полюс — за каждую добрую услугу жители делятся ключами, деталями механизмов и редкими подарками.</li>
+                <li>Собирать коллекцию чудес: каждая найденная игрушка возвращает частичку новогоднего чуда и приближает полночь.</li>
+              </ul>
+              <p>Каждый подарок на счету — от него зависит, загорится ли звезда на ёлке. Сможете ли вы собрать их все и спасти Новый год для всего Ктограда?</p>
+            </div>
+          </div>
+          <div class="title-left">
+            <button class="title-button" type="button" data-tab-link="intro">Назад</button>
+            <div class="title-image">
+              <img src="img.png" alt="Новогодняя иллюстрация">
+            </div>
           </div>
         </div>
       </section>
