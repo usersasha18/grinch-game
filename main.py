@@ -1,6 +1,5 @@
-import asyncio
-import random
 import sys
+import random
 import pygame
 
 pygame.init()
@@ -136,10 +135,12 @@ def draw_button(text, y, width=300, x=300):
     return rect
 
 
-# ---------- Платформер из исходного кода ----------
-async def play_level(level_number: int) -> str:
+# ---------- Платформер из первого кода ----------
+def play_level(level_number: int) -> str:
     x, y, vy = 300, 100, 0
     on_ground = True
+    running = True
+    result = "playing"
 
     # Сохраняются исходные четыре параметра управления персонажем.
     GRAVITY = 0.8
@@ -147,7 +148,7 @@ async def play_level(level_number: int) -> str:
     FLOOR = 440
     SPD = 5
 
-    while True:
+    while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return "quit"
@@ -174,11 +175,13 @@ async def play_level(level_number: int) -> str:
         pygame.draw.line(screen, (200, 200, 200), (0, FLOOR), (WIDTH, FLOOR), 2)
         pygame.display.flip()
         clock.tick(60)
-        await asyncio.sleep(0)
+
+    return result
 
 
 # ---------- Окно настроек ----------
-async def settings_page() -> str:
+def settings_page() -> str:
+    global music
     status = ""
     status_timer = 0
     buttons = [
@@ -241,13 +244,13 @@ async def settings_page() -> str:
             draw_text(status, small_font, WHITE, WIDTH // 2, 490)
 
         pygame.display.flip()
-        await asyncio.sleep(0)
 
 
 # ---------- Главное меню ----------
-async def run_game():
+def run_game():
     global records
     page = "menu"
+    selected_level = 1
     running = True
 
     while running:
@@ -275,6 +278,10 @@ async def run_game():
             draw_text("РЕКОРДЫ", big_font, LIGHT, WIDTH // 2, 150)
             draw_text(f"Твой рекорд: {records}", font, WHITE, WIDTH // 2, 280)
             back_rect = draw_button("Назад", 400)
+        elif page == "game_info":
+            draw_text("ИГРА НАЧАЛАСЬ!", big_font, LIGHT, WIDTH // 2, 230)
+            draw_text("Выбери уровень, чтобы начать приключение", font, WHITE, WIDTH // 2, 320)
+            back_rect = draw_button("Назад", 420)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -288,7 +295,7 @@ async def run_game():
                 if menu_rects["play"].collidepoint(mouse):
                     page = "levels"
                 elif menu_rects["settings"].collidepoint(mouse):
-                    result = await settings_page()
+                    result = settings_page()
                     if result == "quit":
                         running = False
                 elif menu_rects["records"].collidepoint(mouse):
@@ -298,7 +305,8 @@ async def run_game():
             elif page == "levels":
                 selected = next((lvl for lvl, rect in level_rects.items() if rect.collidepoint(mouse)), None)
                 if selected is not None:
-                    result = await play_level(selected)
+                    selected_level = selected
+                    result = play_level(selected_level)
                     if result == "quit":
                         running = False
                     else:
@@ -309,12 +317,16 @@ async def run_game():
             elif page == "records":
                 if back_rect.collidepoint(mouse):
                     page = "menu"
+            elif page == "game_info":
+                if back_rect.collidepoint(mouse):
+                    page = "menu"
 
         pygame.display.flip()
         clock.tick(60)
-        await asyncio.sleep(0)
 
     pygame.quit()
+    sys.exit()
 
 
-asyncio.run(run_game())
+if __name__ == "__main__":
+    run_game()
